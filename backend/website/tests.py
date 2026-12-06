@@ -291,6 +291,20 @@ class NewsletterEndpointTests(TestCase):
         self.assertIn('https://heyzine.com/flip-book/test-active.html', urls)
         self.assertNotIn('https://heyzine.com/flip-book/test-hidden.html', urls)
 
+    def test_november_2026_newsletter_has_its_flipbook_and_cover(self):
+        response = self.client.get('/api/newsletters/')
+        group_2026 = next(group for group in response.json()['groups'] if group['year'] == 2026)
+        november = next(issue for issue in group_2026['issues'] if issue['month'] == 11)
+
+        self.assertEqual(
+            november['flipbook_url'],
+            'https://heyzine.com/flip-book/de327e59d9.html',
+        )
+        self.assertEqual(
+            november['cover_image'],
+            '/assets/newsletter/newsletter-11-november.png',
+        )
+
     def test_newsletter_title_defaults_to_month_and_year(self):
         edition = Newsletter.objects.get(month=1, year=2099)
         self.assertEqual(edition.display_title, 'January 2099')

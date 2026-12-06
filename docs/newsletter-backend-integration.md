@@ -81,12 +81,12 @@ writes happen through the Django Admin.
 ```json
 {
   "latest": {
-    "id": 6,
-    "title": "July 2026",
-    "month": 7,
+    "id": 9,
+    "title": "November 2026",
+    "month": 11,
     "year": 2026,
-    "flipbook_url": "https://heyzine.com/flip-book/88086dd966.html",
-    "cover_image": ""
+    "flipbook_url": "https://heyzine.com/flip-book/de327e59d9.html",
+    "cover_image": "/assets/newsletter/newsletter-11-november.png"
   },
   "groups": [
     {
@@ -146,13 +146,17 @@ Constraints and behaviour:
 
 ## Initial Data — Data Migration (not a seed command)
 
-Initial editions are seeded through the data migration
-`website/migrations/0015_seed_newsletter_data.py` using `RunPython`. Running
-`python manage.py migrate` populates the six 2026 editions (February–July).
+Newsletter editions and bundled cover paths are seeded through Django data
+migrations. Running `python manage.py migrate` populates the nine 2026 editions
+currently provided (February–September and November).
 
 ```
-0014_newsletter            → creates the Newsletter table
-0015_seed_newsletter_data  → seeds the 6 initial editions (Feb–Jul 2026)
+0014_newsletter                         → creates the Newsletter table
+0015_seed_newsletter_data               → seeds February–July 2026
+0047_seed_newsletter_aug_sep            → seeds August and September 2026
+0048_seed_newsletter_aug_sep_covers     → sets the August and September covers
+0049_seed_newsletter_november           → seeds November 2026
+0050_seed_newsletter_november_cover     → sets the November cover image
 ```
 
 The seeder is **idempotent and non-destructive**: it uses `update_or_create`,
@@ -166,7 +170,7 @@ in migrations, ongoing content is managed through the admin portal).
 | Situation | Who sees it | Mechanism |
 |---|---|---|
 | Admin adds an edition on the **live** site | All visitors, immediately | Shared production database |
-| A **new developer** clones + runs `migrate` | That developer's local DB | Seed migration (the 6 editions) |
+| A **new developer** clones + runs `migrate` | That developer's local DB | Seed migrations (the 9 editions) |
 | A **fresh production** deploy (empty DB) | Everyone, after first `migrate` | Seed migration |
 | Something added via a **local** admin panel | Only that developer | Local DB (`db.sqlite3` is gitignored) |
 
@@ -292,7 +296,7 @@ cd backend
 py -m venv venv                       # first time only
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt       # includes Pillow (for cover uploads)
-python manage.py migrate              # creates the table + seeds the 6 editions
+python manage.py migrate              # creates the table + seeds the 9 editions
 python manage.py createsuperuser      # if you don't have an admin login yet
 python manage.py runserver            # http://127.0.0.1:8000/
 
@@ -302,7 +306,7 @@ npm install
 npm run dev                           # http://localhost:5173/
 ```
 
-Then open `http://localhost:5173/newsletter`. All six 2026 editions appear
+Then open `http://localhost:5173/newsletter`. All nine 2026 editions appear
 automatically because they come from the seed migration. Log in at
 `http://127.0.0.1:8000/admin/` → **Newsletters** to add more.
 
@@ -320,7 +324,7 @@ automatically because they come from the seed migration. Log in at
 | New year (e.g. 2027)? | Becomes the expanded current year; the previous year auto-collapses into an archive card |
 | Ordering | Newest year on top; January → December within a year |
 | API endpoint | `GET /api/newsletters/` (public, read-only) |
-| Initial data | Seeded via data migration `0015_seed_newsletter_data.py` (Feb–Jul 2026) |
-| Will other developers see the data on pull? | Yes — the 6 seeded editions load on `migrate` (once the branch is committed/pushed) |
+| Initial data | Seeded via Django data migrations (Feb–Sep and Nov 2026) |
+| Will other developers see the data on pull? | Yes — the 9 seeded editions load on `migrate` (once the branch is committed/pushed) |
 | Are admin-added editions shared via git? | No — they live in the database; on production all visitors see them via the shared DB |
 | Colours hardcoded? | No — design tokens only |
